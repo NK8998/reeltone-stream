@@ -4,6 +4,8 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import "@/styles/globals.css";
 import { ViewerPreferences } from "@/components/navigation";
+import { LibraryProvider } from "@/features/library/library";
+import { getMode } from "@/features/account/server/mode";
 import { NavigationProgress } from "@/components/navigation-progress";
 
 export const metadata: Metadata = {
@@ -24,14 +26,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const mode = await getMode();
   return (
     <html lang="en">
       <body>
-        <NavigationProgress>
+        <LibraryProvider mode={mode}><NavigationProgress>
           <ViewerPreferences />
           {children}
-        </NavigationProgress>
+        </NavigationProgress></LibraryProvider>
       </body>
     </html>
   );

@@ -4,7 +4,7 @@ import { Search, X } from "lucide-react";
 import Form from "next/form";
 import { NavigationLink as Link, useStartNavigationProgress } from "@/components/navigation-progress";
 import { useId } from "react";
-import { clearSearches, rememberSearch, useLibrary } from "@/features/library/library";
+import { useLibrary, useLibraryActions } from "@/features/library/library";
 import { formats, queryValue, type Query } from "./filters";
 import styles from "./search.module.css";
 
@@ -29,6 +29,7 @@ export function CatalogFilters({ path, query, options, search = false }: {
   path: string; query: Query; options: Options; search?: boolean;
 }) {
   const term = queryValue(query, "q");
+  const { rememberSearch } = useLibraryActions();
   const searchId = useId();
   const startProgress = useStartNavigationProgress();
 
@@ -69,6 +70,7 @@ export function CatalogFilters({ path, query, options, search = false }: {
 
 export function RecentSearches() {
   const { recent } = useLibrary();
+  const { clearSearches } = useLibraryActions();
   if (!recent.length) return null;
   return (
     <section className={styles.suggestion} aria-label="Recent searches">

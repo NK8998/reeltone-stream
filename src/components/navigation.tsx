@@ -4,7 +4,9 @@ import { Bookmark, ChevronDown, House, Search, UserRound } from "lucide-react";
 import { NavigationLink as Link } from "@/components/navigation-progress";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { setProfile, useLibrary } from "@/features/library/library";
+import { useLibrary } from "@/features/library/library";
+import type { ExperienceMode, Viewer } from "@/features/account/experience";
+import { ModeSwitch } from "@/features/account/mode-switch";
 import { Brand } from "./brand";
 import { DesktopNavigation } from "./desktop-navigation";
 import styles from "./navigation.module.css";
@@ -23,11 +25,12 @@ export function ViewerPreferences() {
   return null;
 }
 
-export function Navigation() {
+export function Navigation({ mode, viewer }: { mode: ExperienceMode; viewer?: Viewer }) {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const profileMenu = useRef<HTMLDetailsElement>(null);
   const { profile, preferences } = useLibrary();
+  const name = mode === "live" ? viewer?.name : profile;
 
   useEffect(() => {
     function onScroll() { setScrolled(window.scrollY > 0); }
@@ -67,22 +70,19 @@ export function Navigation() {
           <Brand />
           <DesktopNavigation path={path} reducedMotion={preferences.reducedMotion} />
           <div className={styles.tools}>
+            <ModeSwitch mode={mode} />
             <Link href="/search" aria-label="Search" className={styles.search} aria-current={path === "/search" ? "page" : undefined}>
               <Search size={21} aria-hidden />
             </Link>
             <details className={styles.profile} ref={profileMenu}>
-              <summary aria-label="Profile menu">
+              <summary aria-label="Profile menu" title={name || "Guest"}>
                 <span className={styles.avatar}>
-                  {profile ? profile.slice(0, 1).toUpperCase() : <UserRound size={17} aria-hidden />}
+                  {name ? name.slice(0, 1).toUpperCase() : <UserRound size={17} aria-hidden />}
                 </span>
                 <ChevronDown size={14} aria-hidden />
               </summary>
               <div className={styles.menu}>
-                <p>{profile || "Guest"}</p>
-                <Link href="/settings#account" onClick={closeProfile}>Account settings</Link>
-                <Link href="/settings#playback" onClick={closeProfile}>Playback preferences</Link>
-                <Link href="/settings#accessibility" onClick={closeProfile}>Accessibility</Link>
-                {profile && <button type="button" onClick={() => { setProfile(null); closeProfile(); }}>Sign out</button>}
+                <Link href="/settings" onClick={closeProfile}>Settings</Link>
               </div>
             </details>
           </div>

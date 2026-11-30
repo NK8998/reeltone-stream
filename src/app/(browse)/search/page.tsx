@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NavigationLink as Link } from "@/components/navigation-progress";
-import { featured, titles } from "@/features/catalog/catalog";
+import { getHome, getTitles } from "@/features/catalog/source";
 import { CatalogPage, EmptyState, TitleGrid } from "@/features/catalog/catalog-layout";
 import { collectionSlugs, collections } from "@/features/catalog/collections";
 import { filterOptions, filterTitles, queryValue, type Query } from "@/features/catalog/filters";
@@ -10,11 +10,12 @@ import styles from "@/features/catalog/search.module.css";
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Query> }) {
-  const query = await searchParams;
+  const [query, titles] = await Promise.all([searchParams, getTitles()]);
   const term = queryValue(query, "q");
   const hasFilters = ["format", "genre", "year", "language", "sort"].some((key) => queryValue(query, key));
   const results = filterTitles(titles, query);
   const options = filterOptions(titles);
+  const featured = term || hasFilters ? [] : (await getHome()).featured;
 
   return (
     <CatalogPage name="Search">
@@ -41,10 +42,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <h2>Curated collections</h2>
             <div className={styles.chips}>{collectionSlugs.map((slug) => <Link key={slug} href={`/collections/${slug}`}>{collections[slug].name}</Link>)}</div>
           </section>
-          <section className={styles.suggestion}>
+          {featured.length > 0 && <section className={styles.suggestion}>
             <h2>Suggested titles</h2>
             <TitleGrid items={featured.map(({ title }) => title)} />
-          </section>
+          </section>}
         </div>
       )}
     </CatalogPage>

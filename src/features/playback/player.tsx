@@ -12,7 +12,7 @@ import { BrandMark } from "@/components/brand";
 import { formatTime, titleMetadata } from "@/features/catalog/format";
 import type { PlayableEntry, Title } from "@/features/catalog/types";
 import {
-  getProgress, progressKey, rememberWatchOrigin, saveProgress, useLibrary, wasOpenedFromBrowse,
+  progressKey, rememberWatchOrigin, useLibrary, useLibraryActions, wasOpenedFromBrowse,
 } from "@/features/library/library";
 import { PlayerSettings, type Panel } from "./player-settings";
 import { Timeline } from "./timeline";
@@ -20,7 +20,7 @@ import { useDash } from "./use-dash";
 import styles from "./player.module.css";
 
 type Status = "loading" | "playing" | "paused" | "buffering" | "seeking" | "completed";
-const demoManifest = "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd";
+const demoManifest = "/demo/manifest.mpd";
 
 function IconButton({ label, children, onClick, expanded, disabled }: {
   label: string; children: ReactNode; onClick: () => void; expanded?: boolean; disabled?: boolean;
@@ -39,6 +39,7 @@ function Session({ entry, related, onRetry }: { entry: PlayableEntry; related: T
   const detailsUrl = title ? `/titles/${title.slug}` : undefined;
   const router = useRouter();
   const { preferences } = useLibrary();
+  const { getProgress, saveProgress } = useLibraryActions();
   const isDemo = !asset.manifestUrl;
   const progressId = progressKey(asset);
   const video = useRef<HTMLVideoElement>(null);
@@ -88,7 +89,7 @@ function Session({ entry, related, onRetry }: { entry: PlayableEntry; related: T
       window.removeEventListener("pagehide", persistOnExit);
       persistOnExit();
     };
-  }, [progressId]);
+  }, [progressId, saveProgress]);
 
   const error = dash.error || mediaError;
   const errorTitle = offline ? "Connection interrupted" : error ? "Playback unavailable" : "";
@@ -226,7 +227,7 @@ function Session({ entry, related, onRetry }: { entry: PlayableEntry; related: T
           ref={video}
           playsInline
           poster={!isDemo && title ? asset.artwork : undefined}
-          aria-label={isDemo ? "Big Buck Bunny demonstration video" : name}
+          aria-label={isDemo ? "ReelTone demonstration video" : name}
           onClick={togglePlayback}
           onLoadedMetadata={(event) => {
             const node = event.currentTarget;
@@ -260,7 +261,7 @@ function Session({ entry, related, onRetry }: { entry: PlayableEntry; related: T
         <div ref={captions} className={styles.captionOverlay} />
         <div className={styles.top}>
           <IconButton label="Back to browsing" onClick={goBack}><ArrowLeft size={24} aria-hidden /></IconButton>
-          {isDemo ? <p className={styles.demo}>Demo stream · Big Buck Bunny</p> : <BrandMark className={styles.playerBrand} />}
+          {isDemo ? <p className={styles.demo}>Demo playback</p> : <BrandMark className={styles.playerBrand} />}
           <IconButton label="Report playback issue" expanded={panel === "report"} onClick={() => togglePanel("report")}><Flag size={20} aria-hidden /></IconButton>
         </div>
 
@@ -320,7 +321,6 @@ function Session({ entry, related, onRetry }: { entry: PlayableEntry; related: T
           {title && episode && <p>{title.name} · Season {season}, Episode {episode.number}</p>}
           {(episode || title) && <p>{episode?.synopsis ?? title?.synopsis}</p>}
           {title?.credits && <p>{title.credits}</p>}
-          {isDemo && <p>Demo film by the Blender Foundation and the Peach open movie team.</p>}
         </div>
         {title && <SaveButton slug={title.slug} name={title.name} />}
         {next && <button type="button" onClick={onNext} className={styles.standardNext}>Next episode · {next.name}</button>}

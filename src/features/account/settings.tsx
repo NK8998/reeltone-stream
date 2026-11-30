@@ -1,31 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { setPreference, setProfile, useLibrary } from "@/features/library/library";
+import { useLibrary, useLibraryActions } from "@/features/library/library";
+import type { ExperienceMode, Viewer } from "./experience";
 import styles from "./settings.module.css";
 
-export function Settings() {
+export function Settings({ mode, viewer, canSignIn, authError }: {
+  mode: ExperienceMode; viewer?: Viewer; canSignIn: boolean; authError?: string;
+}) {
   const { preferences, profile } = useLibrary();
+  const { setPreference, setProfile } = useLibraryActions();
   const [notice, setNotice] = useState("");
 
   return (
     <div className={styles.settings}>
       <section id="account">
         <h2>Account</h2>
-        <p>Your profile and preferences are saved in this browser.</p>
-        <form key={profile} onSubmit={(event) => {
-          event.preventDefault();
-          setProfile(String(new FormData(event.currentTarget).get("name") ?? ""));
-          setNotice("Profile saved.");
-        }}>
-          <label className={styles.textLabel}>
-            Display name
-            <input name="name" type="text" maxLength={40} defaultValue={profile ?? ""} placeholder="Guest" />
-          </label>
-          <button type="submit">Save profile</button>
-          {profile && <button type="button" onClick={() => { setProfile(null); setNotice("Signed out of your local profile."); }}>Sign out</button>}
-        </form>
-        {notice && <p role="status">{notice}</p>}
+        {mode === "live" ? <>
+          {authError && <p role="alert">{authError}</p>}
+          {viewer ? <>
+            <p>Signed in as <strong>{viewer.name}</strong>.</p>
+            <form method="post" action="/api/auth/logout"><button type="submit">Sign out of Stream</button></form>
+          </> : canSignIn
+            ? <a className={styles.accountAction} href="/api/auth/login">Sign in with ReelTone</a>
+            : <p>ReelTone sign-in is unavailable.</p>}
+          <p>My List, viewing progress, and preferences are saved in this browser.</p>
+        </> : <>
+          <p>Switch to Live to sign in with ReelTone.</p>
+          <form key={profile} onSubmit={(event) => {
+            event.preventDefault();
+            setProfile(String(new FormData(event.currentTarget).get("name") ?? ""));
+            setNotice("Demo profile saved.");
+          }}>
+            <label className={styles.textLabel}>
+              Demo display name
+              <input name="name" type="text" maxLength={40} defaultValue={profile ?? ""} placeholder="Guest" />
+            </label>
+            <button type="submit">Save demo profile</button>
+            {profile && <button type="button" onClick={() => { setProfile(null); setNotice("Demo profile cleared."); }}>Clear demo profile</button>}
+          </form>
+          {notice && <p role="status">{notice}</p>}
+        </> }
       </section>
       <section id="playback">
         <h2>Playback</h2>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { setPreference, type Preferences } from "@/features/library/library";
+import { useLibraryActions, type Preferences } from "@/features/library/library";
 import type { DashControls } from "./use-dash";
 import styles from "./player.module.css";
 
@@ -14,6 +14,7 @@ export function PlayerSettings({ panel, dash, rate, onRate, preferences, videoId
   preferences: Preferences; videoId: string; isDemo: boolean; onClose: () => void;
 }) {
   const [reported, setReported] = useState(false);
+  const { setPreference } = useLibraryActions();
   const [reportError, setReportError] = useState(false);
 
   if (panel === "report") {
@@ -24,7 +25,7 @@ export function PlayerSettings({ panel, dash, rate, onRate, preferences, videoId
           <form onSubmit={(event) => {
             event.preventDefault();
             try {
-              localStorage.setItem("reeltone:last-playback-report", JSON.stringify({
+              localStorage.setItem(isDemo ? "reeltone:last-playback-report:demo" : "reeltone:last-playback-report", JSON.stringify({
                 videoId, isDemo, issue: new FormData(event.currentTarget).get("issue"), date: new Date().toISOString(),
               }));
               setReported(true);

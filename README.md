@@ -11,7 +11,7 @@ npm run dev
 
 ## Docker
 
-The [shared Compose stack](../reeltone-util/README.md#local-development) runs Stream on port 3102 with Reviews and the NestJS server. To run Stream on its own from this repository, use the bundled catalog and manifest URLs.
+The [shared Compose stack](../reeltone-util/README.md#local-development) runs Stream on port 3102 with Reviews and the NestJS server. To run Stream on its own from this repository, start in Demo with the bundled catalog and playback clip.
 
 ```sh
 docker compose up --build -d --wait
@@ -23,7 +23,7 @@ For development with Fast Refresh, use the development target and its source mou
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d --wait
 ```
 
-Set `STREAM_LOCAL_PORT` to override the host port. Set `REELTONE_SERVER_URL` to a backend URL reachable from the container to resolve manifests through NestJS.
+Set `STREAM_LOCAL_PORT` to override the host port. For Live in standalone Docker, put the container-reachable API and Auth addresses in `.env.local` and run `docker compose --env-file .env.local up --build -d --wait`. Util supplies the internal addresses when running the shared stack.
 
 ## Pages and source layout
 
@@ -36,19 +36,19 @@ Set `STREAM_LOCAL_PORT` to override the host port. Set `REELTONE_SERVER_URL` to 
 | `src/features/catalog/` | CSV import, editorial metadata, collections, filtering, cards, and title details |
 | `src/features/library/` | Browser-local My List, viewing progress, and recent searches |
 | `src/features/playback/` | dash.js integration, timeline, controls, and track settings |
-| `src/features/account/` | Local profile and viewing preferences |
+| `src/features/account/` | ReelTone sign-in, viewing mode, and preferences |
 | `src/components/` and `src/styles/` | Shared navigation, actions, design tokens, and global styles |
 | `public/` | Local brand and catalog artwork |
 
 App Router Server Components render the public catalog. Client Components handle interactivity. CSS Modules keep styles with their features. Inter and Manrope are served with the app.
 
-## Catalog and playback
+## Live, Demo, and sign-in
 
-The source export is `data/mock_data.csv`, copied from `references/data/mock_data.csv`. Set the server-only `REELTONE_SERVER_URL=http://127.0.0.1:3000` to resolve playback manifests from ReelTone Server. The local snapshot supports standalone use. The app uses the supplied video IDs, import dates, encoding resolutions, catalog images, and DASH manifest URLs. Select public artwork is mirrored locally, and label-free alternate frames are used where helpful. `src/features/catalog/editorial.ts` joins the source assets to viewer-facing sample titles, copy, categories, and seasons.
+Switch modes from the header. Live reads published titles and DASH URLs from the configured `REELTONE_SERVER_URL`. Demo uses metadata from `data/mock_data.csv`, editorial samples, and a locally bundled DASH clip. My List, resume progress, preferences, and recent searches remain in this browser with separate state for each mode.
 
-Set `mpd_url` for the matching `video_id` to connect a title or episode to its DASH stream. Older exports may use `manifest_url`. After changing the app’s CSV, restart the development server or rebuild for production. For remote sources, the browser must be able to access the manifest and segments, including any required CORS headers. Optional `intro_end_seconds` and `recap_end_seconds` values enable the respective skip controls. The player reads available quality levels, audio tracks, subtitles, and timeline thumbnails from the attached DASH stream.
+ReelTone sign-in is available in **Settings** in Live mode. The live catalog remains available to guests. Register a confidential Stream client in the server’s `OIDC_CLIENTS` with the Stream origin followed by `/api/auth/callback`. Set the matching Stream client ID and secret and a separate Stream session secret in the Stream environment. See `.env.example` for local values. Use `STREAM_AUTH_INTERNAL_URL` when Stream reaches Auth over a private address and retain the public issuer in `STREAM_AUTH_ISSUER`.
 
-When a row has no usable manifest URL, the watch page labels playback as a demo and streams [Big Buck Bunny](https://peach.blender.org/) by the Blender Foundation through a [public DASH manifest](https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd). My List, resume progress, preferences, and playback reports stay in this browser. Demo and catalog playback have separate resume positions.
+The browser fetches Live DASH manifests and segments from the delivery origin. Configure CORS for the Stream origin on the playback storage account.
 
 ## Featured artwork
 

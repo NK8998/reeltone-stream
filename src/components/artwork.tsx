@@ -8,6 +8,8 @@ export function Artwork({
   eager?: boolean;
   sizes?: string;
 }) {
+  const remote = src.startsWith("https://");
+  if (!remote && (!src.startsWith("/") || src.startsWith("//"))) return null;
   return (
     <Image
       src={src}
@@ -16,7 +18,7 @@ export function Artwork({
       sizes={sizes}
       className={className}
       loading={eager ? "eager" : "lazy"}
-      unoptimized={src.startsWith("/artwork/") && !src.startsWith("/artwork/editorial-")}
+      unoptimized={remote || src.startsWith("/artwork/") && !src.startsWith("/artwork/editorial-")}
     />
   );
 }

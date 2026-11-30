@@ -5,8 +5,8 @@ import { TitleGrid } from "./catalog-layout";
 import type { Title } from "./types";
 import styles from "./details.module.css";
 
-export function TitleDetails({ title, related, backdrop, headingId }: {
-  title: Title; related: Title[]; backdrop?: string; headingId?: string;
+export function TitleDetails({ title, related, backdrop, headingId, demo }: {
+  title: Title; related: Title[]; backdrop?: string; headingId?: string; demo: boolean;
 }) {
   const asset = title.asset ?? title.seasons?.[0]?.episodes[0]?.asset;
   const quality = asset?.encodings[0]?.tag;
@@ -35,7 +35,7 @@ export function TitleDetails({ title, related, backdrop, headingId }: {
             <p className={styles.synopsis}>{title.synopsis}</p>
             {title.advisory && <p className={styles.advisory}>{title.advisory}</p>}
             {title.credits && <p className={styles.advisory}>{title.credits}</p>}
-            {!asset?.manifestUrl && <p className={styles.advisory}>Demo playback uses the open film Big Buck Bunny.</p>}
+            {demo && <p className={styles.advisory}>Demo playback uses a sample clip.</p>}
           </section>
           <dl>
             {details.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}

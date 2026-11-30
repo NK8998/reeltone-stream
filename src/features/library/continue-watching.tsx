@@ -6,11 +6,12 @@ import { Artwork } from "@/components/artwork";
 import type { CatalogPlayableEntry } from "@/features/catalog/types";
 import { Rail } from "@/features/catalog/title-rail";
 import { formatTime } from "@/features/catalog/format";
-import { progressKey, removeProgress, rememberWatchOrigin, useLibrary } from "./library";
+import { progressKey, rememberWatchOrigin, useLibrary, useLibraryActions } from "./library";
 import styles from "./library.module.css";
 
 export function ContinueWatching({ entries }: { entries: CatalogPlayableEntry[] }) {
   const { progress } = useLibrary();
+  const { removeProgress } = useLibraryActions();
   const items = entries.flatMap((entry) => {
     const saved = progress[progressKey(entry.asset)];
     return saved && !saved.completed && saved.position > 1 && saved.position < saved.duration

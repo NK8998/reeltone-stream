@@ -8,23 +8,9 @@ type ExportRow = {
   video_id: string;
   created_at: string;
   resolutions: string;
-  mpd_url?: string;
-  manifest_url?: string;
   intro_end_seconds?: string;
   recap_end_seconds?: string;
 };
-
-function manifestUrl(value: string | undefined) {
-  value = value?.trim();
-  if (!value) return undefined;
-  if (/^\/(?!\/)[^?#]+\.mpd(?:[?#].*)?$/i.test(value)) return value;
-  try {
-    const source = new URL(value);
-    return source.protocol === "https:" ? source.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 function positiveTime(value: string | undefined) {
   const seconds = Number(value);
@@ -40,7 +26,6 @@ function readAssets() {
       artwork: `/artwork/${row.video_id}.jpg`,
       addedAt: new Date(row.created_at.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")).toISOString(),
       encodings: JSON.parse(row.resolutions) as Encoding[],
-      manifestUrl: manifestUrl(row.mpd_url) ?? manifestUrl(row.manifest_url),
       introEnd: positiveTime(row.intro_end_seconds),
       recapEnd: positiveTime(row.recap_end_seconds),
     };
@@ -100,7 +85,7 @@ export function getPlayable(id: string): PlayableEntry | undefined {
   if (catalogEntry) return catalogEntry;
 
   const asset = assets.get(id);
-  if (asset?.manifestUrl) return { asset };
+  if (asset) return { asset };
 }
 
 export function newest(items: Title[]) {

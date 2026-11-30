@@ -3,12 +3,13 @@
 import { Bookmark, Check, Info, Play } from "lucide-react";
 import { NavigationLink as Link } from "@/components/navigation-progress";
 import type { MouseEvent } from "react";
-import { progressKey, rememberWatchOrigin, toggleSaved, useLibrary } from "@/features/library/library";
+import { progressKey, rememberWatchOrigin, useLibrary, useLibraryActions } from "@/features/library/library";
 import type { Playable } from "@/features/catalog/types";
 import styles from "./actions.module.css";
 
 export function SaveButton({ slug, name }: { slug: string; name: string }) {
   const { saved } = useLibrary();
+  const { toggleSaved } = useLibraryActions();
   const selected = Object.hasOwn(saved, slug);
   return (
     <button
