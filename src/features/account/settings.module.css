@@ -37,6 +37,7 @@
 }
 .accountIdentity { overflow-wrap: anywhere; }
 .accountIdentity strong { color: var(--color-text-primary); }
+.accountActions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .settings .authError {
   padding: .75rem .85rem;
   border: 1px solid #765154;

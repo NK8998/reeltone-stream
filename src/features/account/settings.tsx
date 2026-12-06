@@ -24,7 +24,10 @@ export function Settings({ mode, viewer, canSignIn, authError }: {
           {authError && <p className={styles.authError} role="alert">{authError}</p>}
           {viewer ? <>
             <p className={styles.accountIdentity}>Signed in as <strong>{viewer.name}</strong></p>
-            <form method="post" action="/api/auth/logout"><button type="submit">Sign out of Stream</button></form>
+            <div className={styles.accountActions}>
+              <a className={styles.accountAction} href="/api/auth/login">Switch account</a>
+              <form method="post" action="/api/auth/logout"><button type="submit">Sign out of Stream</button></form>
+            </div>
           </> : canSignIn
             ? <a className={styles.accountAction} href="/api/auth/login">
                 <LogIn size={17} aria-hidden="true" /> Sign in with ReelTone
