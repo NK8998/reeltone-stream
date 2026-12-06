@@ -4,14 +4,16 @@ import { CompactEncrypt, compactDecrypt } from "jose";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { cache } from "react";
+import * as oidc from "openid-client";
 import type { Viewer } from "../experience";
 import { authConfig } from "./config";
+import { signInProvider } from "./oidc";
 
 export const sessionCookie = "reeltone_stream_session";
 export const attemptCookie = "reeltone_stream_signin";
 type Timed = { expiresAt: number };
 export type Attempt = Timed & { state: string; verifier: string; nonce: string };
-type Session = Timed & { viewer: Viewer };
+type Session = Timed & { viewer: Viewer; subject: string; accessToken: string };
 
 function key(secret: string) {
   return createHash("sha256").update(secret).digest();
@@ -41,4 +43,11 @@ export async function writeCookie(response: NextResponse, name: string, value: T
   });
 }
 
-export const getViewer = cache(async () => (await readCookie<Session>(sessionCookie))?.viewer);
+export const getViewer = cache(async () => {
+  const session = await readCookie<Session>(sessionCookie);
+  if (!session?.subject || !session.accessToken) return;
+  try {
+    await oidc.fetchUserInfo(await signInProvider(), session.accessToken, session.subject);
+    return session.viewer;
+  } catch { return undefined; }
+});
