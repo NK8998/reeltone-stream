@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CircleUser, LogIn } from "lucide-react";
 import { useLibrary, useLibraryActions } from "@/features/library/library";
 import type { ExperienceMode, Viewer } from "./experience";
 import styles from "./settings.module.css";
@@ -14,17 +15,22 @@ export function Settings({ mode, viewer, canSignIn, authError }: {
 
   return (
     <div className={styles.settings}>
-      <section id="account">
-        <h2>Account</h2>
+      <section id="account" aria-labelledby="account-heading">
+        <div className={styles.accountHeader}>
+          <span className={styles.accountIcon}><CircleUser size={22} aria-hidden="true" /></span>
+          <h2 id="account-heading">Account</h2>
+        </div>
         {mode === "live" ? <>
-          {authError && <p role="alert">{authError}</p>}
+          {authError && <p className={styles.authError} role="alert">{authError}</p>}
           {viewer ? <>
-            <p>Signed in as <strong>{viewer.name}</strong>.</p>
+            <p className={styles.accountIdentity}>Signed in as <strong>{viewer.name}</strong></p>
             <form method="post" action="/api/auth/logout"><button type="submit">Sign out of Stream</button></form>
           </> : canSignIn
-            ? <a className={styles.accountAction} href="/api/auth/login">Sign in with ReelTone</a>
-            : <p>ReelTone sign-in is unavailable.</p>}
-          <p>My List, viewing progress, and preferences are saved in this browser.</p>
+            ? <a className={styles.accountAction} href="/api/auth/login">
+                <LogIn size={17} aria-hidden="true" /> Sign in with ReelTone
+              </a>
+            : !authError && <p className={styles.authError} role="status">ReelTone sign-in is unavailable.</p>}
+          <p className={styles.accountNote}>My List, viewing progress, and preferences are saved in this browser.</p>
         </> : <>
           <p>Switch to Live to sign in with ReelTone.</p>
           <form key={profile} onSubmit={(event) => {
